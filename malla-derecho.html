@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<title>Malla interactiva · Derecho</title>
+<meta name="claude:search" content="Malla interactiva de la carrera de Derecho de 10 semestres. Se marcan las asignaturas aprobadas, se ven las que se pueden inscribir según prerrequisitos y el avance total, por semestre y por área (Público, Privado, Procesal, Penal, Clínica Jurídica y más). El avance se guarda en el navegador y se puede descargar o imprimir. Similar a una malla curricular de centro de estudiantes.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--ink:#14294a;--mute:#5b6678;--line:#d9dde4;--ok:#1f7a4d;--okbg:#e3f3ea;--hd:#14294a;--hdink:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1625;--card:#172338;--ink:#e8edf6;--mute:#9aa7bd;--line:#2a3955;--ok:#59d18f;--okbg:#17382b;--hd:#0a1220}}
+:root[data-theme="dark"]{--bg:#0e1625;--card:#172338;--ink:#e8edf6;--mute:#9aa7bd;--line:#2a3955;--ok:#59d18f;--okbg:#17382b;--hd:#0a1220}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+h1,h2{font-family:Georgia,"Times New Roman",serif;margin:0}
+header{background:var(--hd);color:var(--hdink);padding:28px 20px 24px}
+.wrap{max-width:1280px;margin:0 auto}
+header h1{font-size:clamp(26px,4vw,40px);line-height:1.15}
+header p{margin:8px 0 0;max-width:60ch;color:#c9d3e6}
+.panel{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:center;padding:18px 20px}
+.big{font:700 34px Georgia,serif}
+.bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden;width:min(360px,100%)}
+.bar i{display:block;height:100%;background:var(--ok);width:0;transition:width .25s}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:8px 12px}
+button:hover{border-color:var(--ink)}
+button:focus-visible{outline:3px solid #3b82f6;outline-offset:2px}
+.legend{display:flex;flex-wrap:wrap;gap:8px;padding:0 20px 10px}
+.chip{display:flex;gap:8px;align-items:center;font-size:14px;padding:5px 10px;border-radius:999px}
+.chip b{width:12px;height:12px;border-radius:3px;display:inline-block}
+.chip.off{opacity:.4}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;padding:10px 20px 30px;align-items:start}
+.sem{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.sem h2{font-size:16px;padding:10px 12px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px}
+.sem h2 span{font:13px system-ui;color:var(--mute)}
+.sem.done h2 span{color:var(--ok);font-weight:700}
+.c{display:flex;gap:8px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-left:6px solid var(--k);border-radius:0;padding:10px 10px;font-size:14px;line-height:1.3;background:var(--card)}
+.c:last-child{border-bottom:0}
+.c .t{flex:1}
+.c .m{width:20px;height:20px;border:2px solid var(--line);border-radius:50%;flex:none;display:grid;place-items:center;font-size:12px;color:transparent}
+.c[aria-pressed="true"]{background:var(--okbg)}
+.c[aria-pressed="true"] .m{background:var(--ok);border-color:var(--ok);color:#fff}
+.c[aria-pressed="true"] .t{color:var(--mute)}
+.c.lock{opacity:.6}.c.lock .m{border-style:dashed}.c .rq{display:block;font-size:12px;color:var(--mute);margin-top:2px}.c.av{box-shadow:inset 0 0 0 2px var(--ok)}.av-list{padding:0 20px 24px;display:flex;flex-wrap:wrap;gap:8px}.av-list span{background:var(--okbg);border-radius:999px;padding:4px 12px;font-size:14px}.c.dim{opacity:.25}
+.areas{padding:0 20px 30px;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.a{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px}
+.a .bar{width:100%;height:6px;margin-top:6px}
+footer{padding:0 20px 40px;color:var(--mute);font-size:14px}
+.note{padding:0 20px;color:var(--mute);font-size:14px;max-width:80ch}
+@media print{header,.btns,.legend{display:none}body{background:#fff;color:#000}.grid{grid-template-columns:repeat(5,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>Malla interactiva de Derecho</h1>
+<p>Marca las asignaturas que ya aprobaste y mira tu avance por semestre y por área. Sin cuentas: tu avance queda solo en tu navegador.</p>
+</div></header>
+<main class="wrap">
+<section class="panel" aria-label="Avance">
+<div><div class="big" id="pct">0%</div><div id="cnt" style="color:var(--mute)"></div></div>
+<div class="bar" aria-hidden="true"><i id="fill"></i></div>
+<div class="btns">
+<button id="dl">Descargar mi avance</button>
+<button id="up">Cargar avance</button>
+<button id="pr">Imprimir o guardar PDF</button>
+<button id="rs">Borrar mi avance</button>
+<input type="file" id="file" accept="application/json" hidden>
+</div>
+</section>
+<p class="note" id="msg" role="status"></p>
+<div class="legend" id="legend" aria-label="Filtrar por área"></div>
+<div class="grid" id="grid"></div>
+<h2 style="padding:0 20px 10px;font-size:22px">Asignaturas que puedes inscribir</h2><p class="note">Son las asignaturas con sus prerrequisitos aprobados. No considera topes de horario, cupos ni máximo de créditos.</p><div class="av-list" id="avl" style="padding-top:12px"></div>
+<h2 style="padding:0 20px 10px;font-size:22px">Avance por área</h2>
+<div class="areas" id="areas"></div>
+<footer>Malla tomada del plan de estudio de Derecho de la Facultad de Derecho (Universidad Andrés Bello). Los prerrequisitos se dedujeron de los colores de la malla: cada ramo exige todos los ramos de su mismo color del semestre anterior. Consultorio Jurídico II y la Actividad Final de Graduación tienen reglas propias. Confirma con el reglamento oficial antes de inscribir.</footer>
+</main>
+<script>
+var A={pub:["Derecho Público","#0ea5e9"],pri:["Derecho Privado","#e11fd0"],cie:["Ciencias del Derecho","#14532d"],pro:["Derecho Procesal","#9aa5ad"],emp:["Empresa y Economía","#1d5fc4"],pen:["Derecho Penal","#7a1580"],cli:["Clínica Jurídica","#8cc400"],int:["Integradoras","#e8d800"],ele:["Electivas","#6b6f74"],fg:["Formación General","#f77b00"],ing:["Inglés","#1b1b1b"],tit:["Titulación","#e30613"]};
+var S=[
+[["Instituciones Políticas y Derecho Constitucional Orgánico","pub"],["Derecho Romano","pri"],["Introducción al Derecho","cie"],["Historia del Derecho","cie"],["Habilidades Comunicativas","fg"]],
+[["Teoría de los Derechos y Acciones Constitucionales","pub"],["Fundamentos del Derecho Privado","pri"],["Interpretación y Argumentación","cie"],["Nociones de Economía","emp"],["Inglés I","ing"]],
+[["Derechos Fundamentales","pub"],["Negocio Jurídico y Teoría General de las Obligaciones","pri"],["Derecho Procesal Parte General","pro"],["Pensamiento Crítico","fg"],["Inglés II","ing"]],
+[["Derecho Internacional Público","pub"],["Derecho de los Bienes","pri"],["Normas Comunes a Todo Procedimiento","pro"],["Fundamentos del Derecho Comercial y Títulos de Crédito","emp"],["Inglés III","ing"]],
+[["Derecho Administrativo I","pub"],["Cumplimiento e Incumplimiento de las Obligaciones Contractuales","pri"],["Procedimientos Declarativos","pro"],["Principios Fundamentales del Derecho Penal y de la Pena","pen"],["Seminario de Integración","int"],["Inglés IV","ing"]],
+[["Derecho Administrativo II","pub"],["Responsabilidad Extracontractual","pri"],["Ejecución y Recursos","pro"],["Parte General del Derecho Penal","pen"],["Derecho Societario","emp"],["Derecho Laboral","emp"]],
+[["Derecho Tributario","emp"],["Contratos","pri"],["Derecho Procesal Penal","pro"],["Parte Especial del Derecho Penal","pen"],["Derecho, Innovación y Tecnología","emp"],["Destrezas de Asesoría Legal","cli"]],
+[["Ética Profesional","cie"],["Derecho de Familia","pri"],["Redacción Forense","cli"],["Negociación y Mediación","cli"],["Litigación Oral","cli"],["Seminario de Doctrina y Jurisprudencia","int"]],
+[["Electivo I","ele"],["Derecho Sucesorio","pri"],["Seminario de Investigación","cie"],["Derecho, Género e Inclusión","cie"],["Consultorio Jurídico I","cli"]],
+[["Electivo II","ele"],["Electivo III","ele"],["Electivo IV","ele"],["Consultorio Jurídico II","int"],["Actividad Final de Graduación","tit"]]
+];
+var KEY="malla-derecho-v1",done={},filt=null,$=function(i){return document.getElementById(i)};
+var R=["I","II","III","IV","V","VI","VII","VIII","IX","X"];
+var PQ={},DEP={};
+function nm(id){var p=id.split("-");return S[p[0]][p[1]][0]}
+function ml(m){return m.length>5?"todos los ramos de la malla ("+m.length+" asignaturas pendientes)":m.map(nm).join(", ")}
+S.forEach(function(sem,si){sem.forEach(function(c,ci){
+ var id=si+"-"+ci,best=[];
+ for(var s=si-1;s>=0&&!best.length;s--){
+  var cand=[];S[s].forEach(function(d,di){if(d[1]===c[1])cand.push(s+"-"+di)});
+  if(cand.length)best=cand}
+ if(c[0]==="Consultorio Jurídico II")best=best.concat("8-4");if(c[0]==="Actividad Final de Graduación"){best=[];for(var u=0;u<10;u++)S[u].forEach(function(d,di){if(u+"-"+di!==id)best.push(u+"-"+di)})}
+ PQ[id]=best;best.forEach(function(p){(DEP[p]=DEP[p]||[]).push(id)})})});
+try{var raw=localStorage.getItem(KEY);if(raw)done=JSON.parse(raw)||{}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}}
+function say(t){$("msg").textContent=t}
+function render(){
+ var g=$("grid"),tot=0,ok=0,per={},av=[];g.innerHTML="";
+ for(var k in A)per[k]=[0,0];
+ S.forEach(function(sem,si){
+  var d=0,box=document.createElement("section");box.className="sem";
+  var h=document.createElement("h2");box.appendChild(h);
+  sem.forEach(function(c,ci){
+   var id=si+"-"+ci,on=!!done[id];tot++;per[c[1]][1]++;if(on){ok++;d++;per[c[1]][0]++}
+   var b=document.createElement("button");var miss=PQ[id].filter(function(p){return !done[p]}),lk=!on&&miss.length>0;if(!on&&!lk)av.push(c[0]);b.className="c"+(filt&&filt!==c[1]?" dim":"")+(lk?" lock":"")+(!on&&!lk?" av":"");b.setAttribute("aria-disabled",lk);
+   b.style.setProperty("--k",A[c[1]][1]);b.setAttribute("aria-pressed",on);
+   b.innerHTML='<span class="t"></span><span class="m" aria-hidden="true">✓</span>';
+   b.firstChild.textContent=c[0]+" ("+A[c[1]][0]+")";if(lk){var q=document.createElement("small");q.className="rq";q.textContent="Requiere: "+ml(miss);b.firstChild.appendChild(q)}
+   b.onclick=function(){if(done[id]){var n=0;(function rm(x){if(done[x]){delete done[x];n++}(DEP[x]||[]).forEach(rm)})(id);say(n>1?"Se desmarcaron también "+(n-1)+" asignaturas que dependen de esta.":"")}else if(lk){say("Primero aprueba: "+ml(miss)+".");return}else{done[id]=1;say("")}save();render()};
+   box.appendChild(b)});
+  h.innerHTML="Semestre "+R[si]+"<span>"+d+"/"+sem.length+"</span>";
+  if(d===sem.length)box.className+=" done";
+  g.appendChild(box)});
+ $("avl").innerHTML="";av.forEach(function(n){var s=document.createElement("span");s.textContent=n;$("avl").appendChild(s)});if(!av.length)$("avl").textContent=ok===tot?"Completaste la malla.":"No hay asignaturas disponibles por ahora.";var p=Math.round(ok/tot*100);
+ $("pct").textContent=p+"%";$("cnt").textContent=ok+" de "+tot+" asignaturas aprobadas";$("fill").style.width=p+"%";
+ var L=$("legend");L.innerHTML="";var ar=$("areas");ar.innerHTML="";
+ for(var k in A){(function(k){
+  var c=document.createElement("button");c.className="chip"+(filt&&filt!==k?" off":"");
+  c.innerHTML='<b style="background:'+A[k][1]+'"></b>'+A[k][0];
+  c.setAttribute("aria-pressed",filt===k);
+  c.onclick=function(){filt=filt===k?null:k;render()};L.appendChild(c);
+  var a=document.createElement("div");a.className="a";
+  a.innerHTML="<b style='color:"+(k==="int"||k==="pro"?"inherit":A[k][1])+"'>"+A[k][0]+"</b> "+per[k][0]+"/"+per[k][1]+'<div class="bar"><i style="width:'+(per[k][0]/per[k][1]*100)+'%"></i></div>';
+  ar.appendChild(a)})(k)}
+}
+$("dl").onclick=function(){
+ var u=URL.createObjectURL(new Blob([JSON.stringify({malla:"derecho",aprobadas:done})],{type:"application/json"}));
+ var a=document.createElement("a");a.href=u;a.download="avance-malla-derecho.json";document.body.appendChild(a);a.click();a.remove();
+ say("Si no se descargó el archivo, tu navegador lo bloqueó. Tu avance sigue guardado en este navegador.")};
+$("up").onclick=function(){$("file").click()};
+$("file").onchange=function(e){
+ var f=e.target.files[0];if(!f)return;var r=new FileReader();
+ r.onload=function(){try{var o=JSON.parse(r.result);if(o.malla!=="derecho")throw 0;done=o.aprobadas||{};save();render();say("Avance cargado.")}catch(x){say("Ese archivo no es un avance de esta malla.")}};
+ r.readAsText(f)};
+$("pr").onclick=function(){say("Para imprimir o guardar como PDF, usa la opción Exportar → PDF de la página.")};
+var armed=false;
+$("rs").onclick=function(){
+ if(!armed){armed=true;$("rs").textContent="Confirmar: borrar todo";setTimeout(function(){armed=false;$("rs").textContent="Borrar mi avance"},4000);return}
+ armed=false;done={};save();$("rs").textContent="Borrar mi avance";render();say("Avance borrado.")};
+render();
+</script>
+</body>
+</html>
